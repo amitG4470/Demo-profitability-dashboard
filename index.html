@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title> E-Commerce Jewelry Unit Economics, BOM & Growth Analytics (Portfolio Demo)</title>
+  <title>E-Commerce Jewelry — Executive Decisions, VAT Unit Economics & Growth Analytics</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -17,12 +17,13 @@
   <header class="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 pb-5">
     <div>
       <div class="flex flex-wrap items-center gap-2.5">
-        <span class="px-2.5 py-0.5 text-xs font-semibold tracking-wider uppercase bg-amber-100 text-amber-800 rounded-full">Portfolio Demo • Normalized Data</span>
-        <span class="text-xs text-slate-500">26-Day Sample Window (Normalized Volumes)</span>
+        <span class="px-2.5 py-0.5 text-xs font-semibold tracking-wider uppercase bg-amber-100 text-amber-800 rounded-full">Executive Analytics & Decision Support</span>
+        <span class="px-2.5 py-0.5 text-xs font-semibold bg-blue-50 text-blue-700 rounded-full">Israeli VAT 18% Modeled</span>
+        <span class="text-xs text-slate-500">26-Day Normalized E-Commerce Window</span>
       </div>
-      <h1 class="text-2xl md:text-3xl font-bold text-slate-900 mt-1"> E-Commerce — Unit Economics, BOM & Growth Analytics</h1>
-      <p class="text-sm text-slate-600 mt-1">Parametric BOM model: 925 Sterling Silver (999→925 @ 1,081g/kg) & 4mm Brass wire (1 ₪/m) for gold-plated rings/cuffs, 3 ₪/g forming, 4 ₪/g plating, 3.5 ₪ clasps, 2% gateway & $40/mo Shopify.</p>
-      <p class="text-xs text-slate-400 mt-1 italic">Note: Sales volumes are scaled by a constant normalization factor for commercial confidentiality while preserving true unit margins, sizing distributions, and regional mix.</p>
+      <h1 class="text-2xl md:text-3xl font-bold text-slate-900 mt-1">E-Commerce Jewelry — Executive Summary, Pricing & Operations</h1>
+      <p class="text-sm text-slate-600 mt-1">Actionable business recommendations backed by VAT-adjusted unit economics (18% Israeli VAT), pricing elasticity, promo ROI, slow-mover inventory reduction, and regional demand.</p>
+      <p class="text-xs text-slate-400 mt-1 italic">Note: Customer retail prices include 18% VAT; true net revenue and operating profit are calculated excluding VAT (÷ 1.18), while B2B BOM/supplier costs reflect net pre-VAT rates (input VAT reclaimed). Sales volumes are normalized by a constant factor for confidentiality.</p>
     </div>
     <div class="flex flex-wrap items-end gap-3">
       <div>
@@ -65,8 +66,8 @@
           <option value="Auto Sale (8%-10%)">Auto Sale (8%-10%)</option>
           <option value="No Discount">No Discount</option>
           <option value="WELCOME5">WELCOME5 (5%)</option>
-          <option value="SHARONSALE">SHARONSALE (10%)</option>
-          <option value="SHARON10">SHARON10 (10%)</option>
+          <option value="BRANDSALE10">BRANDSALE10 (10%)</option>
+          <option value="VIP10">VIP10 (10%)</option>
           <option value="Almog10">Almog10 (10%)</option>
         </select>
       </div>
@@ -75,84 +76,217 @@
 
   <!-- View Switcher Tabs -->
   <div class="flex flex-wrap gap-2 mb-6">
-    <button id="tabOverview" class="tab-active px-4 py-2 rounded-lg text-sm font-semibold transition">1. Unit Economics & BOM Simulator</button>
-    <button id="tabGrowth" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition">2. Coupons, Sizing & Paid Ads Geo</button>
+    <button id="tabExec" class="tab-active px-4 py-2 rounded-lg text-sm font-semibold transition">1. Executive Summary & Action Plan</button>
+    <button id="tabOverview" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition">2. Unit Economics & Pricing Simulator</button>
+    <button id="tabGrowth" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition">3. Coupons, Sizing & Paid Ads Geo</button>
   </div>
 
-  <!-- KPI Cards -->
+  <!-- KPI Cards (Always visible, explicitly showing Incl. VAT vs Excl. VAT) -->
   <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
     <div class="card p-5">
-      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Normalized Net Revenue</p>
-      <p id="kpiRev" class="text-2xl font-bold text-slate-900 mt-1">₪0</p>
-      <p id="kpiRevSub" class="text-xs text-slate-500 mt-1">0 orders • 0 units</p>
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Customer Paid (Incl. 18% VAT)</p>
+      <p id="kpiRevIncl" class="text-2xl font-bold text-slate-900 mt-1">₪0</p>
+      <p id="kpiRevInclSub" class="text-xs text-slate-500 mt-1">Output VAT (18%): ₪0</p>
     </div>
     <div class="card p-5">
-      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Parametric COGS</p>
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Net Revenue (Excl. VAT)</p>
+      <p id="kpiRevExcl" class="text-2xl font-bold text-blue-600 mt-1">₪0</p>
+      <p id="kpiRevExclSub" class="text-xs text-slate-500 mt-1">Avg Price: ₪0 incl. / ₪0 excl.</p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Production COGS (Excl. VAT)</p>
       <p id="kpiCogs" class="text-2xl font-bold text-rose-600 mt-1">₪0</p>
       <p id="kpiCogsSub" class="text-xs text-slate-500 mt-1">Ag925 + Brass + Forming + Plating</p>
     </div>
     <div class="card p-5">
-      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Platform & Gateway Fees</p>
-      <p id="kpiFees" class="text-2xl font-bold text-amber-600 mt-1">₪0</p>
-      <p id="kpiFeesSub" class="text-xs text-slate-500 mt-1">2% processing + $40 Shopify</p>
-    </div>
-    <div class="card p-5">
-      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Operating Profit</p>
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Operating Profit (Excl. VAT)</p>
       <p id="kpiOp" class="text-2xl font-bold text-emerald-600 mt-1">₪0</p>
-      <p id="kpiOpSub" class="text-xs text-slate-500 mt-1">Avg Order Value: ₪0</p>
+      <p id="kpiOpSub" class="text-xs text-slate-500 mt-1">After 2% fee & $40 Shopify</p>
     </div>
     <div class="card p-5">
-      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Operating Margin</p>
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Net Operating Margin</p>
       <p id="kpiMargin" class="text-2xl font-bold text-slate-900 mt-1">0.0%</p>
       <p id="kpiMarginSub" class="text-xs text-slate-500 mt-1">925 Silver: 0g • Brass: 0 pcs</p>
     </div>
   </section>
 
-  <!-- VIEW 1: Unit Economics & Simulator -->
-  <div id="viewOverview">
+  <!-- VIEW 1 (DEFAULT): EXECUTIVE SUMMARY & ACTIONABLE RECOMMENDATIONS -->
+  <div id="viewExec">
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <!-- Decision 1: Pricing & Retail Price Changes (Incl. vs Excl. VAT) -->
+      <div class="card p-5 border-l-4 border-l-blue-600">
+        <div class="flex items-center justify-between mb-2">
+          <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 rounded">1. Pricing & VAT Margin Strategy</span>
+          <span class="text-xs font-semibold text-slate-500">Action: Raise Bracelet Price to ₪279</span>
+        </div>
+        <h3 class="text-base font-bold text-slate-900 mb-2">Retail Price Benchmarks (Incl. vs. Excl. 18% VAT)</h3>
+        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+          Once 18% Israeli VAT is stripped out, average net prices kept by the business drop from <strong>₪331 → ₪280 (Rings)</strong>, <strong>₪308 → ₪261 (Earrings)</strong>, and <strong>₪284 → ₪240 (Necklaces)</strong>. For <strong>Bracelets</strong>, the customer price of <strong>₪235 leaves only ₪199 ex-VAT</strong>, compressing true margin to <strong>64.4%</strong> (17.4 pts below Earrings).
+        </p>
+        <div class="bg-slate-50 rounded-lg p-3 text-xs text-slate-700 border border-slate-200">
+          <strong>Recommendation:</strong> Raise Bracelet retail prices from ~₪235 to <strong>₪279 incl. VAT (₪236 ex-VAT, +18.7%)</strong> or offer them as a checkout add-on to restore true category margin above 70%.
+        </div>
+      </div>
+
+      <!-- Decision 2: Discount & Promo Profitability -->
+      <div class="card p-5 border-l-4 border-l-amber-500">
+        <div class="flex items-center justify-between mb-2">
+          <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 rounded">2. Discount & Promo ROI</span>
+          <span class="text-xs font-semibold text-slate-500">Action: Replace Flat Auto-Sales</span>
+        </div>
+        <h3 class="text-base font-bold text-slate-900 mb-2">Which Promotions Actually Pay Off After VAT?</h3>
+        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+          <strong>WELCOME5 (5% off)</strong> converts new buyers while preserving an <strong>81.3% ex-VAT margin</strong>, and <strong>BRANDSALE10 (10%)</strong> drives multi-item baskets (<strong>2.33 items/order</strong>, AOV ₪886 incl. VAT). Conversely, the <strong>8%–10% sitewide Auto Sale</strong> drove 55% of orders but eroded ex-VAT margin by <strong>5.9 pts</strong> (77.8% vs. 83.7% full price) without lifting basket size (1.23 vs. 1.10 items).
+        </p>
+        <div class="bg-slate-50 rounded-lg p-3 text-xs text-slate-700 border border-slate-200">
+          <strong>Recommendation:</strong> Phase out blanket 10% auto-discounts on single items; shift to <strong>tiered bundle discounts</strong> (e.g., 10% off 2+ items) and keep WELCOME5 for first-time acquisition.
+        </div>
+      </div>
+
+      <!-- Decision 3: Slow Movers & Raw Material Reduction -->
+      <div class="card p-5 border-l-4 border-l-rose-500">
+        <div class="flex items-center justify-between mb-2">
+          <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 rounded">3. Inventory & Raw Material Cut</span>
+          <span class="text-xs font-semibold text-slate-500">Action: Cut Ag925 Stock by ~35%</span>
+        </div>
+        <h3 class="text-base font-bold text-slate-900 mb-2">Eliminating Dead Stock & Silver Capital Tie-Up</h3>
+        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+          Out of 59 active SKU-material variants, <strong>41 SKUs (69.5%) sold only once</strong> during the period, tying up <strong>239.3g of 925 Silver (35.3% of total silver consumed)</strong>. Meanwhile, top core designs (Three/Two Circles Earrings, Hamsa Necklaces) and core sizes (<strong>7 US rings, M-45cm chains</strong>) drive the bulk of repeat volume.
+        </p>
+        <div class="bg-slate-50 rounded-lg p-3 text-xs text-slate-700 border border-slate-200">
+          <strong>Recommendation:</strong> Move the 41 slow-moving SKUs and edge sizes (XS-14cm, L-50cm) to <strong>Make-to-Order (MTO)</strong>, reducing quarterly 999 fine silver procurement by ~30%–35% while keeping Make-to-Stock strictly for core SKUs.
+        </div>
+      </div>
+
+      <!-- Decision 4: Geographic Demand & Ad Spend -->
+      <div class="card p-5 border-l-4 border-l-emerald-600">
+        <div class="flex items-center justify-between mb-2">
+          <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 rounded">4. Regional Demand & Marketing</span>
+          <span class="text-xs font-semibold text-slate-500">Action: Reallocate Paid Ad Spend</span>
+        </div>
+        <h3 class="text-base font-bold text-slate-900 mb-2">Where Customers Buy Most (And Highest AOV)</h3>
+        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+          Demand is heavily concentrated outside Tel Aviv: <strong>Haifa & North (26.4%)</strong> and <strong>Center & Shfela (24.5%)</strong> generate over <strong>50.9% of all orders</strong>, while <strong>Sharon (21.8%, AOV ₪569 incl. / ₪482 ex-VAT)</strong> and <strong>Jerusalem (8.2%, AOV ₪575 incl. / ₪487 ex-VAT)</strong> deliver the highest order values. Tel Aviv & Gush Dan accounts for just 14.5%.
+        </p>
+        <div class="bg-slate-50 rounded-lg p-3 text-xs text-slate-700 border border-slate-200">
+          <strong>Recommendation:</strong> Shift Meta/Google Ads budget away from saturated Tel Aviv bidding toward dedicated ad sets in <strong>Haifa/North, Shfela, and Sharon</strong> where ROAS and AOV outperform.
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Pricing & Margin Table (Both Incl. VAT & Excl. VAT columns!) -->
+    <section class="card p-5 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-1">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Category Economics: Customer Price (Incl. 18% VAT), Net Price (Excl. VAT), COGS & Margin</h3>
+          <p class="text-xs text-slate-500">Compares retail sticker price paid by customers against true net business revenue after 18% VAT deduction.</p>
+        </div>
+        <span class="text-xs text-slate-400">Updates dynamically with filters & simulator</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <th class="py-2.5 px-3">Category</th>
+              <th class="py-2.5 px-3 text-right">Units</th>
+              <th class="py-2.5 px-3 text-right">Price (Incl. VAT)</th>
+              <th class="py-2.5 px-3 text-right">Price (Excl. VAT)</th>
+              <th class="py-2.5 px-3 text-right">Unit COGS</th>
+              <th class="py-2.5 px-3 text-right">Net Rev (Excl. VAT)</th>
+              <th class="py-2.5 px-3 text-right">Profit (Excl. VAT)</th>
+              <th class="py-2.5 px-3 text-right">Net Margin</th>
+              <th class="py-2.5 px-3">Recommended Action</th>
+            </tr>
+          </thead>
+          <tbody id="execCatTable" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Slow Movers vs Core Movers Summary Table -->
+    <section class="card p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-1">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Slow-Moving SKUs Candidate for Make-to-Order (Raw Material Reduction)</h3>
+          <p class="text-xs text-slate-500">High-silver-weight items with minimal velocity — shifting these to MTO frees up 925 silver inventory immediately.</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 uppercase text-slate-500">
+              <th class="py-2 px-3">Product</th>
+              <th class="py-2 px-3">Category</th>
+              <th class="py-2 px-3">Material</th>
+              <th class="py-2 px-3 text-right">Norm. Units</th>
+              <th class="py-2 px-3 text-right">Silver Tied Up (g)</th>
+              <th class="py-2 px-3 text-right">Rev (Excl. VAT)</th>
+              <th class="py-2 px-3">Inventory Policy</th>
+            </tr>
+          </thead>
+          <tbody id="slowMoversTable" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEW 2: Unit Economics & Pricing Simulator -->
+  <div id="viewOverview" class="hidden">
     <section class="card p-5 mb-6 bg-slate-900 text-white border-slate-800">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
         <div>
-          <h2 class="text-base font-semibold text-white">Unit Economics "What-If" Simulator</h2>
-          <p class="text-xs text-slate-400">Simulate quarterly fine silver purchase price (affects 925-base items only; brass items stay insulated), promo discount shifts, or gateway fees.</p>
+          <h2 class="text-base font-semibold text-white">Interactive Pricing, VAT, Discount & Raw Material "What-If" Simulator</h2>
+          <p class="text-xs text-slate-400">Test retail price changes to the customer (incl. VAT), VAT rate scenarios, or quarterly fine silver price fluctuations.</p>
         </div>
         <button id="resetBtn" class="self-start md:self-auto px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700">Reset All Filters & Sliders</button>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
         <div>
           <div class="flex justify-between text-xs mb-1">
-            <span class="text-slate-300">Fine Silver Purchase (₪/kg incl. +10%)</span>
-            <span id="silverVal" class="font-semibold text-amber-400">5,148 ₪/kg (4.76 ₪/g 925)</span>
+            <span class="text-slate-300">Customer Retail Price (%)</span>
+            <span id="priceShiftVal" class="font-semibold text-emerald-400">0% (Current)</span>
           </div>
-          <input id="silverSlider" type="range" min="4500" max="9000" step="50" value="5148" class="w-full accent-amber-400 cursor-pointer" />
+          <input id="priceSlider" type="range" min="-15" max="25" step="1" value="0" class="w-full accent-emerald-400 cursor-pointer" />
           <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-            <span>Q4: 5,148 ₪</span>
-            <span>2026 Avg: 6,548 ₪</span>
-            <span>Q1 Peak: 8,349 ₪</span>
+            <span>-15%</span>
+            <span>0% (Actual)</span>
+            <span>+25%</span>
           </div>
         </div>
         <div>
           <div class="flex justify-between text-xs mb-1">
-            <span class="text-slate-300">Extra Promo Discount Shift (%)</span>
+            <span class="text-slate-300">Extra Promo Discount (%)</span>
             <span id="discVal" class="font-semibold text-amber-400">0%</span>
           </div>
           <input id="discSlider" type="range" min="-5" max="20" step="1" value="0" class="w-full accent-amber-400 cursor-pointer" />
           <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-            <span>-5% (Higher price)</span>
-            <span>0% (Actual)</span>
-            <span>+20% Sale</span>
+            <span>-5%</span>
+            <span>0%</span>
+            <span>+20%</span>
           </div>
         </div>
         <div>
           <div class="flex justify-between text-xs mb-1">
-            <span class="text-slate-300">Payment Gateway Fee (%)</span>
-            <span id="feeVal" class="font-semibold text-amber-400">2.0%</span>
+            <span class="text-slate-300">Fine Silver (₪/kg ex-VAT)</span>
+            <span id="silverVal" class="font-semibold text-amber-400">5,148 ₪/kg</span>
           </div>
-          <input id="feeSlider" type="range" min="1.0" max="4.0" step="0.1" value="2.0" class="w-full accent-amber-400 cursor-pointer" />
+          <input id="silverSlider" type="range" min="4500" max="9000" step="50" value="5148" class="w-full accent-amber-400 cursor-pointer" />
           <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-            <span>1.0%</span>
-            <span>2.0% (Current)</span>
-            <span>4.0%</span>
+            <span>Q4: 5,148</span>
+            <span>Avg: 6,548</span>
+            <span>Peak: 8,349</span>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-slate-300">VAT Rate (%)</span>
+            <span id="vatVal" class="font-semibold text-blue-400">18% (Israel)</span>
+          </div>
+          <input id="vatSlider" type="range" min="0" max="22" step="1" value="18" class="w-full accent-blue-400 cursor-pointer" />
+          <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+            <span>0% (Export/Eilat)</span>
+            <span>18% (Current)</span>
+            <span>22%</span>
           </div>
         </div>
       </div>
@@ -160,18 +294,18 @@
 
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
       <div class="card p-5 lg:col-span-2">
-        <h3 class="text-sm font-semibold text-slate-800 mb-3">Daily Normalized Net Revenue vs. Contribution Profit (₪)</h3>
+        <h3 class="text-sm font-semibold text-slate-800 mb-3">Daily Net Revenue (Excl. VAT) vs. Contribution Profit (₪)</h3>
         <div class="h-72"><canvas id="trendChart"></canvas></div>
       </div>
       <div class="card p-5">
-        <h3 class="text-sm font-semibold text-slate-800 mb-3">Profit, COGS & Fees by Category (₪)</h3>
+        <h3 class="text-sm font-semibold text-slate-800 mb-3">Profit, COGS, Fees & VAT Breakdown by Category (₪)</h3>
         <div class="h-72"><canvas id="catChart"></canvas></div>
       </div>
     </section>
 
     <section class="card p-5">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-sm font-semibold text-slate-800">Top Products by Net Revenue (After COGS & 2% Gateway Fee)</h3>
+        <h3 class="text-sm font-semibold text-slate-800">Top Products by Net Revenue (Excl. 18% VAT, After COGS & 2% Fee)</h3>
         <span class="text-xs text-slate-500">Normalized demo volumes • Parametric BOM costs</span>
       </div>
       <div class="overflow-x-auto">
@@ -181,12 +315,13 @@
               <th class="py-2.5 px-3">Product</th>
               <th class="py-2.5 px-3">Category</th>
               <th class="py-2.5 px-3">Base Metal</th>
-              <th class="py-2.5 px-3 text-right">Est. Units</th>
-              <th class="py-2.5 px-3 text-right">Net Revenue</th>
-              <th class="py-2.5 px-3 text-right">Est. COGS</th>
-              <th class="py-2.5 px-3 text-right">2% Fee</th>
-              <th class="py-2.5 px-3 text-right">Contribution</th>
-              <th class="py-2.5 px-3 text-right">Margin</th>
+              <th class="py-2.5 px-3 text-right">Units</th>
+              <th class="py-2.5 px-3 text-right">Price (Incl. VAT)</th>
+              <th class="py-2.5 px-3 text-right">Price (Excl. VAT)</th>
+              <th class="py-2.5 px-3 text-right">Rev (Excl. VAT)</th>
+              <th class="py-2.5 px-3 text-right">COGS</th>
+              <th class="py-2.5 px-3 text-right">Profit (Excl. VAT)</th>
+              <th class="py-2.5 px-3 text-right">Net Margin</th>
             </tr>
           </thead>
           <tbody id="prodTable" class="divide-y divide-slate-100"></tbody>
@@ -195,29 +330,29 @@
     </section>
   </div>
 
-  <!-- VIEW 2: Coupons, Sizing & Paid Ads Geo -->
+  <!-- VIEW 3: Coupons, Sizing & Paid Ads Geo -->
   <div id="viewGrowth" class="hidden">
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
       <div class="card p-5 lg:col-span-2">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3">
           <div>
-            <h3 class="text-sm font-semibold text-slate-800">Coupon & Promotion Impact: Orders vs. Contribution Profit (₪)</h3>
-            <p class="text-xs text-slate-500">Compares normalized order volume against net contribution profit after COGS & 2% fee.</p>
+            <h3 class="text-sm font-semibold text-slate-800">Coupon & Promotion Impact: Orders vs. Net Profit Excl. VAT (₪)</h3>
+            <p class="text-xs text-slate-500">Compares normalized order volume against net contribution profit after 18% VAT, COGS & 2% fee.</p>
           </div>
         </div>
         <div class="h-72"><canvas id="promoChart"></canvas></div>
       </div>
       <div class="card p-5">
-        <h3 class="text-sm font-semibold text-slate-800 mb-3">Promo Performance Breakdown</h3>
+        <h3 class="text-sm font-semibold text-slate-800 mb-3">Promo Performance (Excl. VAT)</h3>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-slate-200 uppercase text-slate-500">
                 <th class="py-2 px-2">Promo / Code</th>
                 <th class="py-2 px-2 text-right">Orders</th>
-                <th class="py-2 px-2 text-right">AOV</th>
-                <th class="py-2 px-2 text-right">Profit</th>
-                <th class="py-2 px-2 text-right">Margin</th>
+                <th class="py-2 px-2 text-right">AOV (Incl. VAT)</th>
+                <th class="py-2 px-2 text-right">Profit (Excl. VAT)</th>
+                <th class="py-2 px-2 text-right">Net Margin</th>
               </tr>
             </thead>
             <tbody id="promoTable" class="divide-y divide-slate-100"></tbody>
@@ -229,7 +364,7 @@
     <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
       <div class="card p-5">
         <h3 class="text-sm font-semibold text-slate-800 mb-1">Ring Sizes Mix (US Sizes)</h3>
-        <p class="text-xs text-slate-500 mb-3">Guides Make-to-Stock inventory</p>
+        <p class="text-xs text-slate-500 mb-3">7 US & 8 US represent 50% of ring demand</p>
         <div class="h-56"><canvas id="ringSizeChart"></canvas></div>
       </div>
       <div class="card p-5">
@@ -247,7 +382,7 @@
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="card p-5 lg:col-span-2">
         <h3 class="text-sm font-semibold text-slate-800 mb-1">Geographic Demand by Region (Meta / Google Ads Targeting)</h3>
-        <p class="text-xs text-slate-500 mb-3">Normalized orders and Contribution Profit across Israeli regions</p>
+        <p class="text-xs text-slate-500 mb-3">Normalized orders and Net Profit Excl. VAT across Israeli regions</p>
         <div class="h-72"><canvas id="geoRegionChart"></canvas></div>
       </div>
       <div class="card p-5">
@@ -258,8 +393,8 @@
               <tr class="border-b border-slate-200 uppercase text-slate-500">
                 <th class="py-2 px-2">City</th>
                 <th class="py-2 px-2 text-right">Orders</th>
-                <th class="py-2 px-2 text-right">AOV</th>
-                <th class="py-2 px-2 text-right">Profit</th>
+                <th class="py-2 px-2 text-right">AOV (Incl. VAT)</th>
+                <th class="py-2 px-2 text-right">Profit (Excl. VAT)</th>
               </tr>
             </thead>
             <tbody id="cityTable" class="divide-y divide-slate-100"></tbody>
@@ -270,14 +405,14 @@
   </div>
 
   <footer class="mt-6 text-xs text-slate-400 flex flex-col sm:flex-row justify-between gap-2">
-    <span>Methodology: Normalized e-commerce dataset; parametric BOM (1 kg 999 Ag → 1,081g 925; 4mm Brass @ 1 ₪/m; 3 ₪/g forming; 4 ₪/g plating; 3.5 ₪/clasp; $40/mo Shopify + 2% gateway).</span>
-    <span>Built for Industrial Engineering & Operations Portfolio</span>
+    <span>Methodology: Retail prices include 18% Israeli VAT; net accounting revenue = Retail ÷ (1 + VAT); BOM costs are pre-VAT (1 kg 999 Ag → 1,081g 925; 4mm Brass @ 1 ₪/m; 3 ₪/g forming; 4 ₪/g plating; 3.5 ₪/clasp; $40/mo Shopify + 2% gateway).</span>
+    <span>Built for Operations & PMO Portfolio</span>
   </footer>
 
   <script>
-    const RAW_DATA = [{"d":"2026-12-14","o":"#D-2001","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Mesilat Zion","rg":"Jerusalem & Surroundings","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":539.6,"sh":49.7,"nr":539.6},{"d":"2026-12-14","o":"#D-2002","p":"Two Pearls Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"No Discount","ci":"Kadima-Zoran","rg":"Sharon","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":49.7,"nr":468.6},{"d":"2026-12-14","o":"#D-2003","p":"L Star of David","c":"Necklaces","f":"Sterling Silver 925","sz":"M-45cm","pr":"No Discount","ci":"Caesarea","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":310.98,"sh":14.1723,"nr":310.98},{"d":"2026-12-14","o":"#D-2004","p":"RING N.103","c":"Rings","f":"Sterling Silver 925","sz":"6 US","pr":"No Discount","ci":"Caesarea","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":7.0,"sw":7.0,"bm":0.0,"cl":0.0,"g":779.58,"sh":35.5277,"nr":779.58},{"d":"2026-12-14","o":"#D-2005","p":"Light Blue Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Tel Aviv-Yafo","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":49.7,"nr":468.6},{"d":"2026-12-13","o":"#D-2006","p":"Circle Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"9 US","pr":"WELCOME5","ci":"Elishama","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":482.8,"sh":0.0,"nr":458.66},{"d":"2026-12-13","o":"#D-2007","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Ramat Gan","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":454.4},{"d":"2026-12-13","o":"#D-2008","p":"S Star Of David & Pearl","c":"Necklaces","f":"Sterling Silver 925","sz":"S-42cm","pr":"WELCOME5","ci":"Tzur Yitzhak","rg":"Sharon","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":310.98,"sh":0.0,"nr":295.431},{"d":"2026-12-13","o":"#D-2009","p":"Coral Ring Silver","c":"Rings","f":"Gold Plated (Brass)","sz":"8 US","pr":"No Discount","ci":"Jerusalem","rg":"Jerusalem & Surroundings","pl":1,"br":1,"q":1.42,"w":7.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":482.8,"sh":23.4694,"nr":482.8},{"d":"2026-12-13","o":"#D-2010","p":"The Classic Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Jerusalem","rg":"Jerusalem & Surroundings","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":539.6,"sh":26.2306,"nr":539.6},{"d":"2026-12-13","o":"#D-2011","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"WELCOME5","ci":"Yashresh","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":539.6,"sh":49.7,"nr":512.62},{"d":"2026-12-13","o":"#D-2012","p":"Seashell Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"No Discount","ci":"Pardes Hanna-Karkur","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":397.6,"sh":49.7,"nr":397.6},{"d":"2026-12-12","o":"#D-2013","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Rishpon","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":454.4},{"d":"2026-12-12","o":"#D-2014","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"WELCOME5","ci":"Even Yehuda","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":0.0,"nr":485.64},{"d":"2026-12-12","o":"#D-2015","p":"Asymmetric Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"ONE SIZE","pr":"No Discount","ci":"Talmei Yafe","rg":"South","pl":1,"br":1,"q":1.42,"w":7.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":482.8,"sh":49.7,"nr":482.8},{"d":"2026-12-12","o":"#D-2016","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"WELCOME5","ci":"Kfar Yehezkel","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":431.68},{"d":"2026-12-12","o":"#D-2017","p":"The Perfect Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"M-45cm","pr":"No Discount","ci":"Rishon LeZion","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":539.6,"sh":49.7,"nr":539.6},{"d":"2026-12-12","o":"#D-2018","p":"Three Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"No Discount","ci":"Haifa","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":511.2},{"d":"2026-12-11","o":"#D-2019","p":"Asymmetric Ring","c":"Rings","f":"Sterling Silver 925","sz":"ONE SIZE","pr":"No Discount","ci":"Netanya","rg":"Sharon","pl":0,"br":0,"q":1.42,"w":7.0,"sw":7.0,"bm":0.0,"cl":0.0,"g":482.8,"sh":0.0,"nr":482.8},{"d":"2026-12-11","o":"#D-2020","p":"Three Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"WELCOME5","ci":"Zikhron Yaakov","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":0.0,"nr":485.64},{"d":"2026-12-11","o":"#D-2021","p":"Textured Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"WELCOME5","ci":"Ramat HaSharon","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":0.0,"nr":431.68},{"d":"2026-12-11","o":"#D-2022","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Haifa","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":0.0,"nr":454.4},{"d":"2026-12-10","o":"#D-2023","p":"Circle Hansa Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"8 US","pr":"Auto Sale (8%-10%)","ci":"Kfar Warburg","rg":"Center & Shfela","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":482.8,"sh":49.7,"nr":444.176},{"d":"2026-12-10","o":"#D-2024","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Kfar Ruppin","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":49.7,"nr":391.92},{"d":"2026-12-09","o":"#D-2025","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Kfar Yuval","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":470.304},{"d":"2026-12-09","o":"#D-2026","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Petah Tikva","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":418.048},{"d":"2026-12-09","o":"#D-2027","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Gedera","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":470.304},{"d":"2026-12-09","o":"#D-2028","p":"Hamsa Bracelet","c":"Bracelets","f":"Gold Plated (925 Silver)","sz":"S (15cm)","pr":"Auto Sale (8%-10%)","ci":"Modiin-Maccabim-Reut","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":5.5,"sw":5.5,"bm":0.0,"cl":3.5,"g":397.6,"sh":49.7,"nr":365.792},{"d":"2026-12-09","o":"#D-2029","p":"Three Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Gedera","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":470.304},{"d":"2026-12-09","o":"#D-2030","p":"Seashell Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Gedera","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":397.6,"sh":21.7437,"nr":365.792},{"d":"2026-12-09","o":"#D-2031","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Gedera","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":27.9562,"nr":470.304},{"d":"2026-12-08","o":"#D-2032","p":"Hamsa & Fish Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"L-50cm","pr":"Auto Sale (8%-10%)","ci":"Binyamina-Givat Ada","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":6.5,"sw":6.5,"bm":0.0,"cl":3.5,"g":511.2,"sh":49.7,"nr":470.304},{"d":"2026-12-08","o":"#D-2033","p":"Two Fish Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Beit Aryeh","rg":"Jerusalem & Surroundings","pl":0,"br":0,"q":1.42,"w":6.5,"sw":6.5,"bm":0.0,"cl":3.5,"g":511.2,"sh":49.7,"nr":470.304},{"d":"2026-12-08","o":"#D-2034","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Netanya","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":0.0,"nr":470.304},{"d":"2026-12-08","o":"#D-2035","p":"Seashell Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"7 US","pr":"Auto Sale (8%-10%)","ci":"Raanana","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":468.6,"sh":18.6587,"nr":431.112},{"d":"2026-12-08","o":"#D-2036","p":"RING N.102","c":"Rings","f":"Gold Plated (Brass)","sz":"7 US","pr":"Auto Sale (8%-10%)","ci":"Raanana","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":7.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":779.58,"sh":31.0413,"nr":717.2136},{"d":"2026-12-08","o":"#D-2037","p":"Circle Hansa Ring","c":"Rings","f":"Sterling Silver 925","sz":"7 US","pr":"Auto Sale (8%-10%)","ci":"Zikhron Yaakov","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":482.8,"sh":49.7,"nr":444.176},{"d":"2026-12-08","o":"#D-2038","p":"Two Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Ashdod","rg":"South","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":0.0,"nr":418.048},{"d":"2026-12-07","o":"#D-2039","p":"Two Fish Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"S-42cm","pr":"Auto Sale (8%-10%)","ci":"Givatayim","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":511.2,"sh":0.0,"nr":470.304},{"d":"2026-12-05","o":"#D-2040","p":"Hamsa Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"S-42cm","pr":"No Discount","ci":"Kadima-Zoran","rg":"Sharon","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":49.7,"nr":426.0},{"d":"2026-12-05","o":"#D-2041","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Galon","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":0.0,"nr":511.2},{"d":"2026-12-04","o":"#D-2042","p":"GIFT CARD","c":"Gift Card","f":"Digital / Card","sz":"One Size","pr":"No Discount","ci":"Tzipori","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":0.0,"sw":0.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":0.0,"nr":426.0},{"d":"2026-12-04","o":"#D-2043","p":"Circle Hansa Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"7 US","pr":"No Discount","ci":"Jerusalem","rg":"Jerusalem & Surroundings","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":482.8,"sh":49.7,"nr":482.8},{"d":"2026-12-04","o":"#D-2044","p":"Hamsa Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"L-50cm","pr":"No Discount","ci":"Yehud-Monosson","rg":"Tel Aviv & Gush Dan","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":22.5909,"nr":426.0},{"d":"2026-12-04","o":"#D-2045","p":"Three Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"No Discount","ci":"Yehud-Monosson","rg":"Tel Aviv & Gush Dan","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":27.1091,"nr":511.2},{"d":"2026-12-03","o":"#D-2046","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Tel Aviv-Yafo","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":0.0,"nr":511.2},{"d":"2026-12-02","o":"#D-2047","p":"Aria Bracelet Blue","c":"Bracelets","f":"Sterling Silver 925","sz":"XS (14cm)","pr":"WELCOME5","ci":"Or Yehuda","rg":"Tel Aviv & Gush Dan","pl":0,"br":0,"q":1.42,"w":5.5,"sw":5.5,"bm":0.0,"cl":3.5,"g":284.0,"sh":49.7,"nr":269.8},{"d":"2026-12-02","o":"#D-2048","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"S-42cm","pr":"WELCOME5","ci":"Tel Mond","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":0.0,"nr":404.7},{"d":"2026-12-02","o":"#D-2049","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"WELCOME5","ci":"Petah Tikva","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":49.7,"nr":404.7},{"d":"2026-12-01","o":"#D-2050","p":"Two Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"WELCOME5","ci":"Haifa","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":431.68},{"d":"2026-12-01","o":"#D-2051","p":"Heart Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"No Discount","ci":"Rishon LeZion","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":454.4,"sh":49.7,"nr":454.4},{"d":"2026-12-01","o":"#D-2052","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"No Discount","ci":"Jerusalem","rg":"Jerusalem & Surroundings","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":0.0,"nr":426.0},{"d":"2026-12-01","o":"#D-2053","p":"RING N.101","c":"Rings","f":"Sterling Silver 925","sz":"7 US","pr":"WELCOME5","ci":"Gan Shmuel","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":7.0,"sw":7.0,"bm":0.0,"cl":0.0,"g":779.58,"sh":49.7,"nr":740.601},{"d":"2026-12-01","o":"#D-2054","p":"Fish Ring","c":"Rings","f":"Sterling Silver 925","sz":"9 US","pr":"WELCOME5","ci":"Kfar Etzion","rg":"Jerusalem & Surroundings","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":431.68},{"d":"2026-11-30","o":"#D-2055","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Hod HaSharon","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":468.6,"sh":16.9082,"nr":421.74},{"d":"2026-11-30","o":"#D-2056","p":"Fish Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"8 US","pr":"Auto Sale (8%-10%)","ci":"Hod HaSharon","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":454.4,"sh":16.3959,"nr":408.96},{"d":"2026-11-30","o":"#D-2057","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Hod HaSharon","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":16.3959,"nr":408.96},{"d":"2026-11-30","o":"#D-2058","p":"Three Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Kfar Yona","rg":"Sharon","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":460.08},{"d":"2026-11-30","o":"#D-2059","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Meitar","rg":"South","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":408.96},{"d":"2026-11-30","o":"#D-2060","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"S-42cm","pr":"Auto Sale (8%-10%)","ci":"Modiin-Maccabim-Reut","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-30","o":"#D-2061","p":"Classic Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Pardes Hanna-Karkur","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":49.7,"nr":421.74},{"d":"2026-11-30","o":"#D-2062","p":"Three Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Tel Aviv-Yafo","rg":"Tel Aviv & Gush Dan","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":460.08},{"d":"2026-11-29","o":"#D-2063","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Savyon","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":460.08},{"d":"2026-11-29","o":"#D-2064","p":"Circle Ring","c":"Rings","f":"Sterling Silver 925","sz":"6 US","pr":"Auto Sale (8%-10%)","ci":"Kiryat Netafim","rg":"Jerusalem & Surroundings","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":482.8,"sh":49.7,"nr":434.52},{"d":"2026-11-29","o":"#D-2065","p":"Zircons Rings Set","c":"Rings","f":"Sterling Silver 925","sz":"7 US","pr":"Auto Sale (8%-10%)","ci":"Aviel","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":7.0,"sw":7.0,"bm":0.0,"cl":0.0,"g":568.0,"sh":18.4074,"nr":511.2},{"d":"2026-11-29","o":"#D-2066","p":"Circle Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Aviel","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":454.4,"sh":14.7259,"nr":408.96},{"d":"2026-11-29","o":"#D-2067","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Aviel","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":16.5667,"nr":460.08},{"d":"2026-11-29","o":"#D-2068","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Magal","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":0.0,"nr":408.96},{"d":"2026-11-29","o":"#D-2069","p":"Hamsa & Fish Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"L-50cm","pr":"Auto Sale (8%-10%)","ci":"Pardesiya","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":6.5,"sw":6.5,"bm":0.0,"cl":3.5,"g":511.2,"sh":23.5421,"nr":460.08},{"d":"2026-11-29","o":"#D-2070","p":"Zircons Rings Set","c":"Rings","f":"Gold Plated (Brass)","sz":"6 US","pr":"Auto Sale (8%-10%)","ci":"Pardesiya","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":7.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":568.0,"sh":26.1579,"nr":511.2},{"d":"2026-11-29","o":"#D-2071","p":"Fish Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"9 US","pr":"Auto Sale (8%-10%)","ci":"Elishama","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":454.4,"sh":49.7,"nr":408.96},{"d":"2026-11-29","o":"#D-2072","p":"GIFT CARD","c":"Gift Card","f":"Digital / Card","sz":"One Size","pr":"No Discount","ci":"Modiin-Maccabim-Reut","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":0.0,"sw":0.0,"bm":0.0,"cl":0.0,"g":355.0,"sh":0.0,"nr":355.0},{"d":"2026-11-29","o":"#D-2073","p":"Circle Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Raanana","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":454.4,"sh":49.7,"nr":408.96},{"d":"2026-11-29","o":"#D-2074","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Hod HaSharon","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":0.0,"nr":460.08},{"d":"2026-11-28","o":"#D-2075","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Savyon","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":408.96},{"d":"2026-11-28","o":"#D-2076","p":"Asymmetric Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"ONE SIZE","pr":"Auto Sale (8%-10%)","ci":"Shimshit","rg":"Haifa & North","pl":1,"br":1,"q":1.42,"w":7.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":482.8,"sh":49.7,"nr":434.52},{"d":"2026-11-28","o":"#D-2077","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Har Gilo","rg":"Jerusalem & Surroundings","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":25.56,"nr":460.08},{"d":"2026-11-28","o":"#D-2078","p":"Circle Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"9 US","pr":"Auto Sale (8%-10%)","ci":"Har Gilo","rg":"Jerusalem & Surroundings","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":482.8,"sh":24.14,"nr":434.52},{"d":"2026-11-28","o":"#D-2079","p":"Two Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Gedera","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":408.96},{"d":"2026-11-28","o":"#D-2080","p":"Two Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Raanana","rg":"Sharon","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":0.0,"nr":408.96},{"d":"2026-11-28","o":"#D-2081","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Binyamina-Givat Ada","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":511.2},{"d":"2026-11-27","o":"#D-2082","p":"Light Blue Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"WELCOME5","ci":"Kiryat Ono","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":404.7},{"d":"2026-11-27","o":"#D-2083","p":"Square & Circle Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"SHARON10","ci":"Nurit","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-27","o":"#D-2084","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Almog10","ci":"Rishon LeZion","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-27","o":"#D-2085","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Tzur Hadassah","rg":"Jerusalem & Surroundings","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":49.7,"nr":468.6},{"d":"2026-11-26","o":"#D-2086","p":"Hamsa Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Rishon LeZion","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":397.6,"sh":49.7,"nr":357.84},{"d":"2026-11-26","o":"#D-2087","p":"Two Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Kedma","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-26","o":"#D-2089","p":"The Perfect Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Rosh HaAyin","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":468.6,"sh":0.0,"nr":421.74},{"d":"2026-11-26","o":"#D-2090","p":"Three Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Rosh HaAyin","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":0.0,"nr":421.74},{"d":"2026-11-26","o":"#D-2091","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Kfar Saba","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":0.0,"nr":421.74},{"d":"2026-11-26","o":"#D-2092","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Hod HaSharon","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":49.7,"nr":421.74},{"d":"2026-11-26","o":"#D-2093","p":"Sunshine Ring","c":"Rings","f":"Sterling Silver 925","sz":"8 US","pr":"Auto Sale (8%-10%)","ci":"Modiin-Maccabim-Reut","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-26","o":"#D-2094","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Petah Tikva","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":397.6,"sh":0.0,"nr":357.84},{"d":"2026-11-26","o":"#D-2095","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Haifa","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":49.7,"nr":421.74},{"d":"2026-11-26","o":"#D-2096","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Givatayim","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":0.0,"nr":383.4},{"d":"2026-11-26","o":"#D-2097","p":"Two Pearls Tie Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Modiin-Maccabim-Reut","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-26","o":"#D-2098","p":"Stone Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Merhavia","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":397.6,"sh":49.7,"nr":357.84},{"d":"2026-11-26","o":"#D-2099","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Haifa","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":25.7069,"nr":383.4},{"d":"2026-11-26","o":"#D-2100","p":"Jordan Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"Unspecified","pr":"Auto Sale (8%-10%)","ci":"Haifa","rg":"Haifa & North","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":397.6,"sh":23.9931,"nr":357.84},{"d":"2026-11-26","o":"#D-2101","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"S-42cm","pr":"Auto Sale (8%-10%)","ci":"Aniam","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":397.6,"sh":49.7,"nr":357.84},{"d":"2026-11-26","o":"#D-2102","p":"Two Pearls Tie Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Tel Aviv-Yafo","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":23.6667,"nr":383.4},{"d":"2026-11-26","o":"#D-2103","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Tel Aviv-Yafo","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":26.0333,"nr":421.74},{"d":"2026-11-25","o":"#D-2104","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Zikhron Yaakov","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-25","o":"#D-2105","p":"Circle Hansa Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"7 US","pr":"Auto Sale (8%-10%)","ci":"Haifa","rg":"Haifa & North","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":454.4,"sh":49.7,"nr":408.96},{"d":"2026-11-25","o":"#D-2106","p":"Hamsa Bracelet","c":"Bracelets","f":"Gold Plated (925 Silver)","sz":"M (16cm)","pr":"Auto Sale (8%-10%)","ci":"Netaim","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":5.5,"sw":5.5,"bm":0.0,"cl":3.5,"g":383.4,"sh":49.7,"nr":345.06},{"d":"2026-11-25","o":"#D-2107","p":"Gold Circle Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"S-42cm","pr":"Auto Sale (8%-10%)","ci":"Kfar Menachem","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":397.6,"sh":49.7,"nr":357.84},{"d":"2026-11-25","o":"#D-2108","p":"Hamsa Bracelet","c":"Bracelets","f":"Gold Plated (925 Silver)","sz":"M (16cm)","pr":"Auto Sale (8%-10%)","ci":"HaYogev","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":5.5,"sw":5.5,"bm":0.0,"cl":3.5,"g":383.4,"sh":49.7,"nr":345.06},{"d":"2026-11-25","o":"#D-2109","p":"Heart Leather Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"Standard","pr":"Auto Sale (8%-10%)","ci":"Nahariya","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":3.0,"sw":3.0,"bm":0.0,"cl":3.5,"g":369.2,"sh":49.7,"nr":332.28},{"d":"2026-11-25","o":"#D-2110","p":"Square Red Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"Standard","pr":"Auto Sale (8%-10%)","ci":"Tel Mond","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":397.6,"sh":22.8131,"nr":357.84},{"d":"2026-11-25","o":"#D-2111","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Tel Mond","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":26.8869,"nr":421.74},{"d":"2026-11-24","o":"#D-2112","p":"Circle Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Hod HaSharon","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":369.2,"sh":0.0,"nr":332.28},{"d":"2026-11-24","o":"#D-2113","p":"Fish Bracelet","c":"Bracelets","f":"Gold Plated (925 Silver)","sz":"S (15cm)","pr":"Auto Sale (8%-10%)","ci":"Mishmarot","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":5.5,"sw":5.5,"bm":0.0,"cl":3.5,"g":383.4,"sh":0.0,"nr":345.06},{"d":"2026-11-24","o":"#D-2114","p":"Light Blue Tie Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Mishmarot","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":0.0,"nr":383.4},{"d":"2026-11-24","o":"#D-2115","p":"Sharons Bracelet","c":"Bracelets","f":"Gold Plated (Brass)","sz":"S-M (Cuff)","pr":"Auto Sale (8%-10%)","ci":"Mishmarot","rg":"Haifa & North","pl":1,"br":1,"q":1.42,"w":10.5,"sw":0.0,"bm":0.18,"cl":0.0,"g":369.2,"sh":0.0,"nr":332.28},{"d":"2026-11-24","o":"#D-2116","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Herzliya","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-24","o":"#D-2117","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Givat Brenner","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":397.6,"sh":49.7,"nr":357.84},{"d":"2026-11-24","o":"#D-2118","p":"Hamsa Ring","c":"Rings","f":"Sterling Silver 925","sz":"6 US","pr":"Auto Sale (8%-10%)","ci":"Tel Aviv-Yafo","rg":"Tel Aviv & Gush Dan","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-22","o":"#D-2119","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"AmiOz","rg":"South","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":49.7,"nr":468.6},{"d":"2026-11-22","o":"#D-2120","p":"The Perfect Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"M-45cm","pr":"WELCOME5","ci":"Sde Boker","rg":"South","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":468.6,"sh":26.8869,"nr":445.17},{"d":"2026-11-22","o":"#D-2121","p":"Seashell Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"WELCOME5","ci":"Sde Boker","rg":"South","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":397.6,"sh":22.8131,"nr":377.72},{"d":"2026-11-22","o":"#D-2122","p":"Two Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"No Discount","ci":"Modiin-Maccabim-Reut","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":426.0},{"d":"2026-11-22","o":"#D-2123","p":"GIFT CARD","c":"Gift Card","f":"Digital / Card","sz":"One Size","pr":"No Discount","ci":"Rehovot","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":0.0,"sw":0.0,"bm":0.0,"cl":0.0,"g":852.0,"sh":0.0,"nr":852.0},{"d":"2026-11-22","o":"#D-2124","p":"Gold Flower Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Maoz Haim","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":397.6,"sh":49.7,"nr":397.6},{"d":"2026-11-21","o":"#D-2125","p":"GIFT CARD","c":"Gift Card","f":"Digital / Card","sz":"One Size","pr":"No Discount","ci":"Ness Ziona","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":0.0,"sw":0.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":0.0,"nr":426.0},{"d":"2026-11-20","o":"#D-2126","p":"Sharons Bracelet","c":"Bracelets","f":"Gold Plated (Brass)","sz":"S-M (Cuff)","pr":"SHARONSALE","ci":"Hogla","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":10.5,"sw":0.0,"bm":0.18,"cl":0.0,"g":369.2,"sh":11.3351,"nr":332.28},{"d":"2026-11-20","o":"#D-2127","p":"Fish Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"8 US","pr":"SHARONSALE","ci":"Hogla","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":426.0,"sh":13.0789,"nr":383.4},{"d":"2026-11-20","o":"#D-2128","p":"Two In One Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"Unspecified","pr":"SHARONSALE","ci":"Hogla","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":7.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":397.6,"sh":12.207,"nr":357.84},{"d":"2026-11-20","o":"#D-2129","p":"Sharons Necklace Large","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"S-42cm","pr":"SHARONSALE","ci":"Hogla","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":6.5,"sw":6.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":13.0789,"nr":383.4},{"d":"2026-11-19","o":"#D-2130","p":"Fish Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"L-50cm","pr":"SHARONSALE","ci":"Magal","rg":"Sharon","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-19","o":"#D-2131","p":"Seashell Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"L-50cm","pr":"SHARONSALE","ci":"Kiryat Bialik","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":454.4,"sh":24.85,"nr":408.96},{"d":"2026-11-19","o":"#D-2132","p":"Circle Hansa Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"7 US","pr":"SHARONSALE","ci":"Kiryat Bialik","rg":"Haifa & North","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":454.4,"sh":24.85,"nr":408.96},{"d":"2026-11-19","o":"#D-2133","p":"Two Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"No Discount","ci":"Givat Shmuel","rg":"Tel Aviv & Gush Dan","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":0.0,"nr":426.0}];
-    const SCALE_FACTOR = 1.42;
+    const RAW_DATA = [{"d":"2026-12-14","o":"#D-2001","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Mesilat Zion","rg":"Jerusalem & Surroundings","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":539.6,"sh":49.7,"nr":539.6},{"d":"2026-12-14","o":"#D-2002","p":"Two Pearls Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"No Discount","ci":"Kadima-Zoran","rg":"Sharon","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":49.7,"nr":468.6},{"d":"2026-12-14","o":"#D-2003","p":"L Star of David","c":"Necklaces","f":"Sterling Silver 925","sz":"M-45cm","pr":"No Discount","ci":"Caesarea","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":310.98,"sh":14.1723,"nr":310.98},{"d":"2026-12-14","o":"#D-2004","p":"RING N.103","c":"Rings","f":"Sterling Silver 925","sz":"6 US","pr":"No Discount","ci":"Caesarea","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":7.0,"sw":7.0,"bm":0.0,"cl":0.0,"g":779.58,"sh":35.5277,"nr":779.58},{"d":"2026-12-14","o":"#D-2005","p":"Light Blue Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Tel Aviv-Yafo","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":49.7,"nr":468.6},{"d":"2026-12-13","o":"#D-2006","p":"Circle Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"9 US","pr":"WELCOME5","ci":"Elishama","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":482.8,"sh":0.0,"nr":458.66},{"d":"2026-12-13","o":"#D-2007","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Ramat Gan","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":454.4},{"d":"2026-12-13","o":"#D-2008","p":"S Star Of David & Pearl","c":"Necklaces","f":"Sterling Silver 925","sz":"S-42cm","pr":"WELCOME5","ci":"Tzur Yitzhak","rg":"Sharon","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":310.98,"sh":0.0,"nr":295.431},{"d":"2026-12-13","o":"#D-2009","p":"Coral Ring Silver","c":"Rings","f":"Gold Plated (Brass)","sz":"8 US","pr":"No Discount","ci":"Jerusalem","rg":"Jerusalem & Surroundings","pl":1,"br":1,"q":1.42,"w":7.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":482.8,"sh":23.4694,"nr":482.8},{"d":"2026-12-13","o":"#D-2010","p":"The Classic Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Jerusalem","rg":"Jerusalem & Surroundings","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":539.6,"sh":26.2306,"nr":539.6},{"d":"2026-12-13","o":"#D-2011","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"WELCOME5","ci":"Yashresh","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":539.6,"sh":49.7,"nr":512.62},{"d":"2026-12-13","o":"#D-2012","p":"Seashell Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"No Discount","ci":"Pardes Hanna-Karkur","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":397.6,"sh":49.7,"nr":397.6},{"d":"2026-12-12","o":"#D-2013","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Rishpon","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":454.4},{"d":"2026-12-12","o":"#D-2014","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"WELCOME5","ci":"Even Yehuda","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":0.0,"nr":485.64},{"d":"2026-12-12","o":"#D-2015","p":"Asymmetric Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"ONE SIZE","pr":"No Discount","ci":"Talmei Yafe","rg":"South","pl":1,"br":1,"q":1.42,"w":7.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":482.8,"sh":49.7,"nr":482.8},{"d":"2026-12-12","o":"#D-2016","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"WELCOME5","ci":"Kfar Yehezkel","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":431.68},{"d":"2026-12-12","o":"#D-2017","p":"The Perfect Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"M-45cm","pr":"No Discount","ci":"Rishon LeZion","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":539.6,"sh":49.7,"nr":539.6},{"d":"2026-12-12","o":"#D-2018","p":"Three Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"No Discount","ci":"Haifa","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":511.2},{"d":"2026-12-11","o":"#D-2019","p":"Asymmetric Ring","c":"Rings","f":"Sterling Silver 925","sz":"ONE SIZE","pr":"No Discount","ci":"Netanya","rg":"Sharon","pl":0,"br":0,"q":1.42,"w":7.0,"sw":7.0,"bm":0.0,"cl":0.0,"g":482.8,"sh":0.0,"nr":482.8},{"d":"2026-12-11","o":"#D-2020","p":"Three Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"WELCOME5","ci":"Zikhron Yaakov","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":0.0,"nr":485.64},{"d":"2026-12-11","o":"#D-2021","p":"Textured Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"WELCOME5","ci":"Ramat HaSharon","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":0.0,"nr":431.68},{"d":"2026-12-11","o":"#D-2022","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Haifa","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":0.0,"nr":454.4},{"d":"2026-12-10","o":"#D-2023","p":"Circle Hansa Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"8 US","pr":"Auto Sale (8%-10%)","ci":"Kfar Warburg","rg":"Center & Shfela","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":482.8,"sh":49.7,"nr":444.176},{"d":"2026-12-10","o":"#D-2024","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Kfar Ruppin","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":49.7,"nr":391.92},{"d":"2026-12-09","o":"#D-2025","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Kfar Yuval","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":470.304},{"d":"2026-12-09","o":"#D-2026","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Petah Tikva","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":418.048},{"d":"2026-12-09","o":"#D-2027","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Gedera","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":470.304},{"d":"2026-12-09","o":"#D-2028","p":"Hamsa Bracelet","c":"Bracelets","f":"Gold Plated (925 Silver)","sz":"S (15cm)","pr":"Auto Sale (8%-10%)","ci":"Modiin-Maccabim-Reut","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":5.5,"sw":5.5,"bm":0.0,"cl":3.5,"g":397.6,"sh":49.7,"nr":365.792},{"d":"2026-12-09","o":"#D-2029","p":"Three Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Gedera","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":470.304},{"d":"2026-12-09","o":"#D-2030","p":"Seashell Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Gedera","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":397.6,"sh":21.7437,"nr":365.792},{"d":"2026-12-09","o":"#D-2031","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Gedera","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":27.9562,"nr":470.304},{"d":"2026-12-08","o":"#D-2032","p":"Hamsa & Fish Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"L-50cm","pr":"Auto Sale (8%-10%)","ci":"Binyamina-Givat Ada","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":6.5,"sw":6.5,"bm":0.0,"cl":3.5,"g":511.2,"sh":49.7,"nr":470.304},{"d":"2026-12-08","o":"#D-2033","p":"Two Fish Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Beit Aryeh","rg":"Jerusalem & Surroundings","pl":0,"br":0,"q":1.42,"w":6.5,"sw":6.5,"bm":0.0,"cl":3.5,"g":511.2,"sh":49.7,"nr":470.304},{"d":"2026-12-08","o":"#D-2034","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Netanya","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":0.0,"nr":470.304},{"d":"2026-12-08","o":"#D-2035","p":"Seashell Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"7 US","pr":"Auto Sale (8%-10%)","ci":"Raanana","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":468.6,"sh":18.6587,"nr":431.112},{"d":"2026-12-08","o":"#D-2036","p":"RING N.102","c":"Rings","f":"Gold Plated (Brass)","sz":"7 US","pr":"Auto Sale (8%-10%)","ci":"Raanana","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":7.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":779.58,"sh":31.0413,"nr":717.2136},{"d":"2026-12-08","o":"#D-2037","p":"Circle Hansa Ring","c":"Rings","f":"Sterling Silver 925","sz":"7 US","pr":"Auto Sale (8%-10%)","ci":"Zikhron Yaakov","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":482.8,"sh":49.7,"nr":444.176},{"d":"2026-12-08","o":"#D-2038","p":"Two Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Ashdod","rg":"South","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":0.0,"nr":418.048},{"d":"2026-12-07","o":"#D-2039","p":"Two Fish Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"S-42cm","pr":"Auto Sale (8%-10%)","ci":"Givatayim","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":511.2,"sh":0.0,"nr":470.304},{"d":"2026-12-05","o":"#D-2040","p":"Hamsa Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"S-42cm","pr":"No Discount","ci":"Kadima-Zoran","rg":"Sharon","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":49.7,"nr":426.0},{"d":"2026-12-05","o":"#D-2041","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Galon","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":0.0,"nr":511.2},{"d":"2026-12-04","o":"#D-2042","p":"GIFT CARD","c":"Gift Card","f":"Digital / Card","sz":"One Size","pr":"No Discount","ci":"Tzipori","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":0.0,"sw":0.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":0.0,"nr":426.0},{"d":"2026-12-04","o":"#D-2043","p":"Circle Hansa Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"7 US","pr":"No Discount","ci":"Jerusalem","rg":"Jerusalem & Surroundings","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":482.8,"sh":49.7,"nr":482.8},{"d":"2026-12-04","o":"#D-2044","p":"Hamsa Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"L-50cm","pr":"No Discount","ci":"Yehud-Monosson","rg":"Tel Aviv & Gush Dan","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":22.5909,"nr":426.0},{"d":"2026-12-04","o":"#D-2045","p":"Three Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"No Discount","ci":"Yehud-Monosson","rg":"Tel Aviv & Gush Dan","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":27.1091,"nr":511.2},{"d":"2026-12-03","o":"#D-2046","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Tel Aviv-Yafo","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":0.0,"nr":511.2},{"d":"2026-12-02","o":"#D-2047","p":"Aria Bracelet Blue","c":"Bracelets","f":"Sterling Silver 925","sz":"XS (14cm)","pr":"WELCOME5","ci":"Or Yehuda","rg":"Tel Aviv & Gush Dan","pl":0,"br":0,"q":1.42,"w":5.5,"sw":5.5,"bm":0.0,"cl":3.5,"g":284.0,"sh":49.7,"nr":269.8},{"d":"2026-12-02","o":"#D-2048","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"S-42cm","pr":"WELCOME5","ci":"Tel Mond","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":0.0,"nr":404.7},{"d":"2026-12-02","o":"#D-2049","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"WELCOME5","ci":"Petah Tikva","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":49.7,"nr":404.7},{"d":"2026-12-01","o":"#D-2050","p":"Two Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"WELCOME5","ci":"Haifa","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":431.68},{"d":"2026-12-01","o":"#D-2051","p":"Heart Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"No Discount","ci":"Rishon LeZion","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":454.4,"sh":49.7,"nr":454.4},{"d":"2026-12-01","o":"#D-2052","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"No Discount","ci":"Jerusalem","rg":"Jerusalem & Surroundings","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":0.0,"nr":426.0},{"d":"2026-12-01","o":"#D-2053","p":"RING N.101","c":"Rings","f":"Sterling Silver 925","sz":"7 US","pr":"WELCOME5","ci":"Gan Shmuel","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":7.0,"sw":7.0,"bm":0.0,"cl":0.0,"g":779.58,"sh":49.7,"nr":740.601},{"d":"2026-12-01","o":"#D-2054","p":"Fish Ring","c":"Rings","f":"Sterling Silver 925","sz":"9 US","pr":"WELCOME5","ci":"Kfar Etzion","rg":"Jerusalem & Surroundings","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":431.68},{"d":"2026-11-30","o":"#D-2055","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Hod HaSharon","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":468.6,"sh":16.9082,"nr":421.74},{"d":"2026-11-30","o":"#D-2056","p":"Fish Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"8 US","pr":"Auto Sale (8%-10%)","ci":"Hod HaSharon","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":454.4,"sh":16.3959,"nr":408.96},{"d":"2026-11-30","o":"#D-2057","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Hod HaSharon","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":16.3959,"nr":408.96},{"d":"2026-11-30","o":"#D-2058","p":"Three Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Kfar Yona","rg":"Sharon","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":460.08},{"d":"2026-11-30","o":"#D-2059","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Meitar","rg":"South","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":408.96},{"d":"2026-11-30","o":"#D-2060","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"S-42cm","pr":"Auto Sale (8%-10%)","ci":"Modiin-Maccabim-Reut","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-30","o":"#D-2061","p":"Classic Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Pardes Hanna-Karkur","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":49.7,"nr":421.74},{"d":"2026-11-30","o":"#D-2062","p":"Three Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Tel Aviv-Yafo","rg":"Tel Aviv & Gush Dan","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":460.08},{"d":"2026-11-29","o":"#D-2063","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Savyon","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":460.08},{"d":"2026-11-29","o":"#D-2064","p":"Circle Ring","c":"Rings","f":"Sterling Silver 925","sz":"6 US","pr":"Auto Sale (8%-10%)","ci":"Kiryat Netafim","rg":"Jerusalem & Surroundings","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":482.8,"sh":49.7,"nr":434.52},{"d":"2026-11-29","o":"#D-2065","p":"Zircons Rings Set","c":"Rings","f":"Sterling Silver 925","sz":"7 US","pr":"Auto Sale (8%-10%)","ci":"Aviel","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":7.0,"sw":7.0,"bm":0.0,"cl":0.0,"g":568.0,"sh":18.4074,"nr":511.2},{"d":"2026-11-29","o":"#D-2066","p":"Circle Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Aviel","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":454.4,"sh":14.7259,"nr":408.96},{"d":"2026-11-29","o":"#D-2067","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Aviel","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":16.5667,"nr":460.08},{"d":"2026-11-29","o":"#D-2068","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Magal","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":0.0,"nr":408.96},{"d":"2026-11-29","o":"#D-2069","p":"Hamsa & Fish Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"L-50cm","pr":"Auto Sale (8%-10%)","ci":"Pardesiya","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":6.5,"sw":6.5,"bm":0.0,"cl":3.5,"g":511.2,"sh":23.5421,"nr":460.08},{"d":"2026-11-29","o":"#D-2070","p":"Zircons Rings Set","c":"Rings","f":"Gold Plated (Brass)","sz":"6 US","pr":"Auto Sale (8%-10%)","ci":"Pardesiya","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":7.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":568.0,"sh":26.1579,"nr":511.2},{"d":"2026-11-29","o":"#D-2071","p":"Fish Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"9 US","pr":"Auto Sale (8%-10%)","ci":"Elishama","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":454.4,"sh":49.7,"nr":408.96},{"d":"2026-11-29","o":"#D-2072","p":"GIFT CARD","c":"Gift Card","f":"Digital / Card","sz":"One Size","pr":"No Discount","ci":"Modiin-Maccabim-Reut","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":0.0,"sw":0.0,"bm":0.0,"cl":0.0,"g":355.0,"sh":0.0,"nr":355.0},{"d":"2026-11-29","o":"#D-2073","p":"Circle Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Raanana","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":454.4,"sh":49.7,"nr":408.96},{"d":"2026-11-29","o":"#D-2074","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Hod HaSharon","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":0.0,"nr":460.08},{"d":"2026-11-28","o":"#D-2075","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Savyon","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":408.96},{"d":"2026-11-28","o":"#D-2076","p":"Asymmetric Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"ONE SIZE","pr":"Auto Sale (8%-10%)","ci":"Shimshit","rg":"Haifa & North","pl":1,"br":1,"q":1.42,"w":7.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":482.8,"sh":49.7,"nr":434.52},{"d":"2026-11-28","o":"#D-2077","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Har Gilo","rg":"Jerusalem & Surroundings","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":25.56,"nr":460.08},{"d":"2026-11-28","o":"#D-2078","p":"Circle Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"9 US","pr":"Auto Sale (8%-10%)","ci":"Har Gilo","rg":"Jerusalem & Surroundings","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":482.8,"sh":24.14,"nr":434.52},{"d":"2026-11-28","o":"#D-2079","p":"Two Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Gedera","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":49.7,"nr":408.96},{"d":"2026-11-28","o":"#D-2080","p":"Two Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Raanana","rg":"Sharon","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":454.4,"sh":0.0,"nr":408.96},{"d":"2026-11-28","o":"#D-2081","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Binyamina-Givat Ada","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":511.2,"sh":49.7,"nr":511.2},{"d":"2026-11-27","o":"#D-2082","p":"Light Blue Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"WELCOME5","ci":"Kiryat Ono","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":404.7},{"d":"2026-11-27","o":"#D-2083","p":"Square & Circle Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"VIP10","ci":"Nurit","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-27","o":"#D-2084","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Almog10","ci":"Rishon LeZion","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-27","o":"#D-2085","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Tzur Hadassah","rg":"Jerusalem & Surroundings","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":49.7,"nr":468.6},{"d":"2026-11-26","o":"#D-2086","p":"Hamsa Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Rishon LeZion","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":397.6,"sh":49.7,"nr":357.84},{"d":"2026-11-26","o":"#D-2087","p":"Two Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Kedma","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-26","o":"#D-2089","p":"The Perfect Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Rosh HaAyin","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":468.6,"sh":0.0,"nr":421.74},{"d":"2026-11-26","o":"#D-2090","p":"Three Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Rosh HaAyin","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":0.0,"nr":421.74},{"d":"2026-11-26","o":"#D-2091","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Kfar Saba","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":0.0,"nr":421.74},{"d":"2026-11-26","o":"#D-2092","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Hod HaSharon","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":49.7,"nr":421.74},{"d":"2026-11-26","o":"#D-2093","p":"Sunshine Ring","c":"Rings","f":"Sterling Silver 925","sz":"8 US","pr":"Auto Sale (8%-10%)","ci":"Modiin-Maccabim-Reut","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-26","o":"#D-2094","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Petah Tikva","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":397.6,"sh":0.0,"nr":357.84},{"d":"2026-11-26","o":"#D-2095","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Haifa","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":49.7,"nr":421.74},{"d":"2026-11-26","o":"#D-2096","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Givatayim","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":0.0,"nr":383.4},{"d":"2026-11-26","o":"#D-2097","p":"Two Pearls Tie Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Modiin-Maccabim-Reut","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-26","o":"#D-2098","p":"Stone Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Merhavia","rg":"Haifa & North","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":397.6,"sh":49.7,"nr":357.84},{"d":"2026-11-26","o":"#D-2099","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Haifa","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":25.7069,"nr":383.4},{"d":"2026-11-26","o":"#D-2100","p":"Jordan Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"Unspecified","pr":"Auto Sale (8%-10%)","ci":"Haifa","rg":"Haifa & North","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":397.6,"sh":23.9931,"nr":357.84},{"d":"2026-11-26","o":"#D-2101","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"S-42cm","pr":"Auto Sale (8%-10%)","ci":"Aniam","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":397.6,"sh":49.7,"nr":357.84},{"d":"2026-11-26","o":"#D-2102","p":"Two Pearls Tie Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Tel Aviv-Yafo","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":23.6667,"nr":383.4},{"d":"2026-11-26","o":"#D-2103","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Tel Aviv-Yafo","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":26.0333,"nr":421.74},{"d":"2026-11-25","o":"#D-2104","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Zikhron Yaakov","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-25","o":"#D-2105","p":"Circle Hansa Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"7 US","pr":"Auto Sale (8%-10%)","ci":"Haifa","rg":"Haifa & North","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":454.4,"sh":49.7,"nr":408.96},{"d":"2026-11-25","o":"#D-2106","p":"Hamsa Bracelet","c":"Bracelets","f":"Gold Plated (925 Silver)","sz":"M (16cm)","pr":"Auto Sale (8%-10%)","ci":"Netaim","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":5.5,"sw":5.5,"bm":0.0,"cl":3.5,"g":383.4,"sh":49.7,"nr":345.06},{"d":"2026-11-25","o":"#D-2107","p":"Gold Circle Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"S-42cm","pr":"Auto Sale (8%-10%)","ci":"Kfar Menachem","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":397.6,"sh":49.7,"nr":357.84},{"d":"2026-11-25","o":"#D-2108","p":"Hamsa Bracelet","c":"Bracelets","f":"Gold Plated (925 Silver)","sz":"M (16cm)","pr":"Auto Sale (8%-10%)","ci":"HaYogev","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":5.5,"sw":5.5,"bm":0.0,"cl":3.5,"g":383.4,"sh":49.7,"nr":345.06},{"d":"2026-11-25","o":"#D-2109","p":"Heart Leather Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"Standard","pr":"Auto Sale (8%-10%)","ci":"Nahariya","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":3.0,"sw":3.0,"bm":0.0,"cl":3.5,"g":369.2,"sh":49.7,"nr":332.28},{"d":"2026-11-25","o":"#D-2110","p":"Square Red Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"Standard","pr":"Auto Sale (8%-10%)","ci":"Tel Mond","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":397.6,"sh":22.8131,"nr":357.84},{"d":"2026-11-25","o":"#D-2111","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Tel Mond","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":26.8869,"nr":421.74},{"d":"2026-11-24","o":"#D-2112","p":"Circle Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Hod HaSharon","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":369.2,"sh":0.0,"nr":332.28},{"d":"2026-11-24","o":"#D-2113","p":"Fish Bracelet","c":"Bracelets","f":"Gold Plated (925 Silver)","sz":"S (15cm)","pr":"Auto Sale (8%-10%)","ci":"Mishmarot","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":5.5,"sw":5.5,"bm":0.0,"cl":3.5,"g":383.4,"sh":0.0,"nr":345.06},{"d":"2026-11-24","o":"#D-2114","p":"Light Blue Tie Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Mishmarot","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":0.0,"nr":383.4},{"d":"2026-11-24","o":"#D-2115","p":"Signature Cuff Bracelet","c":"Bracelets","f":"Gold Plated (Brass)","sz":"S-M (Cuff)","pr":"Auto Sale (8%-10%)","ci":"Mishmarot","rg":"Haifa & North","pl":1,"br":1,"q":1.42,"w":10.5,"sw":0.0,"bm":0.18,"cl":0.0,"g":369.2,"sh":0.0,"nr":332.28},{"d":"2026-11-24","o":"#D-2116","p":"Two Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"Auto Sale (8%-10%)","ci":"Herzliya","rg":"Tel Aviv & Gush Dan","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-24","o":"#D-2117","p":"Hamsa Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"M-45cm","pr":"Auto Sale (8%-10%)","ci":"Givat Brenner","rg":"Center & Shfela","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":397.6,"sh":49.7,"nr":357.84},{"d":"2026-11-24","o":"#D-2118","p":"Hamsa Ring","c":"Rings","f":"Sterling Silver 925","sz":"6 US","pr":"Auto Sale (8%-10%)","ci":"Tel Aviv-Yafo","rg":"Tel Aviv & Gush Dan","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-22","o":"#D-2119","p":"Three Circles Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"AmiOz","rg":"South","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":468.6,"sh":49.7,"nr":468.6},{"d":"2026-11-22","o":"#D-2120","p":"The Perfect Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"M-45cm","pr":"WELCOME5","ci":"Sde Boker","rg":"South","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":468.6,"sh":26.8869,"nr":445.17},{"d":"2026-11-22","o":"#D-2121","p":"Seashell Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"WELCOME5","ci":"Sde Boker","rg":"South","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":397.6,"sh":22.8131,"nr":377.72},{"d":"2026-11-22","o":"#D-2122","p":"Two Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"No Discount","ci":"Modiin-Maccabim-Reut","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":49.7,"nr":426.0},{"d":"2026-11-22","o":"#D-2123","p":"GIFT CARD","c":"Gift Card","f":"Digital / Card","sz":"One Size","pr":"No Discount","ci":"Rehovot","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":0.0,"sw":0.0,"bm":0.0,"cl":0.0,"g":852.0,"sh":0.0,"nr":852.0},{"d":"2026-11-22","o":"#D-2124","p":"Gold Flower Earrings","c":"Earrings","f":"Gold Plated (925 Silver)","sz":"One Size","pr":"No Discount","ci":"Maoz Haim","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":397.6,"sh":49.7,"nr":397.6},{"d":"2026-11-21","o":"#D-2125","p":"GIFT CARD","c":"Gift Card","f":"Digital / Card","sz":"One Size","pr":"No Discount","ci":"Ness Ziona","rg":"Center & Shfela","pl":0,"br":0,"q":1.42,"w":0.0,"sw":0.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":0.0,"nr":426.0},{"d":"2026-11-20","o":"#D-2126","p":"Signature Cuff Bracelet","c":"Bracelets","f":"Gold Plated (Brass)","sz":"S-M (Cuff)","pr":"BRANDSALE10","ci":"Hogla","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":10.5,"sw":0.0,"bm":0.18,"cl":0.0,"g":369.2,"sh":11.3351,"nr":332.28},{"d":"2026-11-20","o":"#D-2127","p":"Fish Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"8 US","pr":"BRANDSALE10","ci":"Hogla","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":426.0,"sh":13.0789,"nr":383.4},{"d":"2026-11-20","o":"#D-2128","p":"Two In One Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"Unspecified","pr":"BRANDSALE10","ci":"Hogla","rg":"Sharon","pl":1,"br":1,"q":1.42,"w":7.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":397.6,"sh":12.207,"nr":357.84},{"d":"2026-11-20","o":"#D-2129","p":"Signature Necklace Large","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"S-42cm","pr":"BRANDSALE10","ci":"Hogla","rg":"Sharon","pl":1,"br":0,"q":1.42,"w":6.5,"sw":6.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":13.0789,"nr":383.4},{"d":"2026-11-19","o":"#D-2130","p":"Fish Necklace","c":"Necklaces","f":"Sterling Silver 925","sz":"L-50cm","pr":"BRANDSALE10","ci":"Magal","rg":"Sharon","pl":0,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":426.0,"sh":49.7,"nr":383.4},{"d":"2026-11-19","o":"#D-2131","p":"Seashell Necklace","c":"Necklaces","f":"Gold Plated (925 Silver)","sz":"L-50cm","pr":"BRANDSALE10","ci":"Kiryat Bialik","rg":"Haifa & North","pl":1,"br":0,"q":1.42,"w":4.5,"sw":4.5,"bm":0.0,"cl":3.5,"g":454.4,"sh":24.85,"nr":408.96},{"d":"2026-11-19","o":"#D-2132","p":"Circle Hansa Ring","c":"Rings","f":"Gold Plated (Brass)","sz":"7 US","pr":"BRANDSALE10","ci":"Kiryat Bialik","rg":"Haifa & North","pl":1,"br":1,"q":1.42,"w":4.0,"sw":0.0,"bm":0.07,"cl":0.0,"g":454.4,"sh":24.85,"nr":408.96},{"d":"2026-11-19","o":"#D-2133","p":"Two Circles Earrings","c":"Earrings","f":"Sterling Silver 925","sz":"One Size","pr":"No Discount","ci":"Givat Shmuel","rg":"Tel Aviv & Gush Dan","pl":0,"br":0,"q":1.42,"w":4.0,"sw":4.0,"bm":0.0,"cl":0.0,"g":426.0,"sh":0.0,"nr":426.0}];
     const SHOPIFY_FIXED_ILS = 144.0;
+    const FEE_RATE = 0.02;
     let charts = {};
 
     function fmtILS(n) {
@@ -291,34 +426,40 @@
       }
     }
 
-    document.getElementById('tabOverview').addEventListener('click', () => {
-      document.getElementById('viewOverview').classList.remove('hidden');
-      document.getElementById('viewGrowth').classList.add('hidden');
-      document.getElementById('tabOverview').className = 'tab-active px-4 py-2 rounded-lg text-sm font-semibold transition';
-      document.getElementById('tabGrowth').className = 'tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition';
-    });
-
-    document.getElementById('tabGrowth').addEventListener('click', () => {
-      document.getElementById('viewGrowth').classList.remove('hidden');
-      document.getElementById('viewOverview').classList.add('hidden');
-      document.getElementById('tabGrowth').className = 'tab-active px-4 py-2 rounded-lg text-sm font-semibold transition';
-      document.getElementById('tabOverview').className = 'tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition';
+    function switchTab(activeId) {
+      const tabs = ['tabExec', 'tabOverview', 'tabGrowth'];
+      const views = ['viewExec', 'viewOverview', 'viewGrowth'];
+      tabs.forEach((t, i) => {
+        const isAct = t === activeId;
+        document.getElementById(t).className = isAct
+          ? 'tab-active px-4 py-2 rounded-lg text-sm font-semibold transition'
+          : 'tab-inactive px-4 py-2 rounded-lg text-sm font-semibold transition';
+        if (isAct) document.getElementById(views[i]).classList.remove('hidden');
+        else document.getElementById(views[i]).classList.add('hidden');
+      });
       updateDashboard();
-    });
+    }
+
+    document.getElementById('tabExec').addEventListener('click', () => switchTab('tabExec'));
+    document.getElementById('tabOverview').addEventListener('click', () => switchTab('tabOverview'));
+    document.getElementById('tabGrowth').addEventListener('click', () => switchTab('tabGrowth'));
 
     function updateDashboard() {
       const cat = document.getElementById('catFilter').value;
       const fin = document.getElementById('finishFilter').value;
       const reg = document.getElementById('regFilter').value;
       const promo = document.getElementById('promoFilter').value;
-      const silverKg = parseFloat(document.getElementById('silverSlider').value);
+      const priceShiftPct = parseFloat(document.getElementById('priceSlider').value) / 100;
       const extraDiscPct = parseFloat(document.getElementById('discSlider').value) / 100;
-      const feeRate = parseFloat(document.getElementById('feeSlider').value) / 100;
+      const silverKg = parseFloat(document.getElementById('silverSlider').value);
+      const vatRate = parseFloat(document.getElementById('vatSlider').value) / 100;
+      const vatDivisor = 1 + vatRate;
 
       const ag925Rate = silverKg / 1081.081;
-      document.getElementById('silverVal').textContent = `${silverKg.toLocaleString()} ₪/kg (${ag925Rate.toFixed(2)} ₪/g 925)`;
+      document.getElementById('priceShiftVal').textContent = priceShiftPct === 0 ? '0% (Current)' : `${priceShiftPct > 0 ? '+' : ''}${(priceShiftPct * 100).toFixed(0)}%`;
       document.getElementById('discVal').textContent = `${(extraDiscPct * 100).toFixed(0)}%`;
-      document.getElementById('feeVal').textContent = `${(feeRate * 100).toFixed(1)}%`;
+      document.getElementById('silverVal').textContent = `${silverKg.toLocaleString()} ₪/kg (${ag925Rate.toFixed(2)} ₪/g)`;
+      document.getElementById('vatVal').textContent = `${(vatRate * 100).toFixed(0)}% ${vatRate === 0.18 ? '(Israel)' : (vatRate === 0 ? '(Export/Eilat)' : '')}`;
 
       const filtered = RAW_DATA.filter(r =>
         (cat === 'ALL' || r.c === cat) &&
@@ -327,10 +468,11 @@
         (promo === 'ALL' || r.pr === promo)
       );
 
-      let totRev = 0, totCogs = 0, totGatewayFees = 0, totUnits = 0, totSilverWeight = 0, totBrassUnits = 0;
+      let totRevIncl = 0, totRevExcl = 0, totVat = 0, totCogs = 0, totGatewayFees = 0, totUnits = 0, totSilverWeight = 0, totBrassUnits = 0;
       const byDate = {};
       const byCat = {};
       const byProd = {};
+      const bySkuMat = {};
       const byPromo = {};
       const byRegion = {};
       const byCity = {};
@@ -339,50 +481,69 @@
       const bracSizes = {};
 
       filtered.forEach(r => {
-        const simRev = r.c === 'Gift Card' ? r.nr : Math.max(0, r.nr - r.g * extraDiscPct);
+        const adjustedGrossIncl = r.c === 'Gift Card' ? r.g : r.g * (1 + priceShiftPct);
+        const revIncl = r.c === 'Gift Card' ? r.nr : Math.max(0, (r.nr * (1 + priceShiftPct)) - (adjustedGrossIncl * extraDiscPct));
+        const revExcl = revIncl / vatDivisor;
+        const vatAmt = revIncl - revExcl;
+
         const unitCost = (r.sw * ag925Rate) + r.bm + (r.w * (3.0 + (r.pl ? 4.0 : 0.0))) + r.cl;
         const simCogs = r.q * unitCost;
-        const simFee = (simRev + r.sh) * feeRate;
-        const simContrib = simRev - simCogs - simFee;
+        const simFee = ((revIncl + r.sh) / vatDivisor) * FEE_RATE;
+        const simContrib = revExcl - simCogs - simFee;
 
-        totRev += simRev;
+        totRevIncl += revIncl;
+        totRevExcl += revExcl;
+        totVat += vatAmt;
         totCogs += simCogs;
         totGatewayFees += simFee;
         totUnits += r.q;
         totSilverWeight += r.q * r.sw;
         if (r.br) totBrassUnits += r.q;
 
-        if (!byDate[r.d]) byDate[r.d] = { rev: 0, contrib: 0 };
-        byDate[r.d].rev += simRev;
+        if (!byDate[r.d]) byDate[r.d] = { revExcl: 0, contrib: 0 };
+        byDate[r.d].revExcl += revExcl;
         byDate[r.d].contrib += simContrib;
 
-        if (!byCat[r.c]) byCat[r.c] = { rev: 0, cogs: 0, fee: 0, contrib: 0 };
-        byCat[r.c].rev += simRev;
+        if (!byCat[r.c]) byCat[r.c] = { u: 0, revIncl: 0, revExcl: 0, vat: 0, cogs: 0, fee: 0, contrib: 0 };
+        byCat[r.c].u += r.q;
+        byCat[r.c].revIncl += revIncl;
+        byCat[r.c].revExcl += revExcl;
+        byCat[r.c].vat += vatAmt;
         byCat[r.c].cogs += simCogs;
         byCat[r.c].fee += simFee;
         byCat[r.c].contrib += simContrib;
 
         const prodKey = r.p + '||' + (r.br ? 'Brass' : (r.c === 'Gift Card' ? 'Digital' : '925 Silver'));
-        if (!byProd[prodKey]) byProd[prodKey] = { name: r.p, c: r.c, base: (r.br ? 'Brass' : (r.c === 'Gift Card' ? 'Digital' : '925 Silver')), u: 0, rev: 0, cogs: 0, fee: 0, contrib: 0 };
+        if (!byProd[prodKey]) byProd[prodKey] = { name: r.p, c: r.c, base: (r.br ? 'Brass' : (r.c === 'Gift Card' ? 'Digital' : '925 Silver')), u: 0, revIncl: 0, revExcl: 0, cogs: 0, fee: 0, contrib: 0 };
         byProd[prodKey].u += r.q;
-        byProd[prodKey].rev += simRev;
+        byProd[prodKey].revIncl += revIncl;
+        byProd[prodKey].revExcl += revExcl;
         byProd[prodKey].cogs += simCogs;
         byProd[prodKey].fee += simFee;
         byProd[prodKey].contrib += simContrib;
 
-        if (!byPromo[r.pr]) byPromo[r.pr] = { units: 0, rev: 0, contrib: 0 };
+        const skuKey = r.p + '||' + r.f;
+        if (!bySkuMat[skuKey]) bySkuMat[skuKey] = { name: r.p, c: r.c, f: r.f, u: 0, silver: 0, revExcl: 0 };
+        bySkuMat[skuKey].u += r.q;
+        bySkuMat[skuKey].silver += r.q * r.sw;
+        bySkuMat[skuKey].revExcl += revExcl;
+
+        if (!byPromo[r.pr]) byPromo[r.pr] = { units: 0, revIncl: 0, revExcl: 0, contrib: 0 };
         byPromo[r.pr].units += r.q;
-        byPromo[r.pr].rev += simRev;
+        byPromo[r.pr].revIncl += revIncl;
+        byPromo[r.pr].revExcl += revExcl;
         byPromo[r.pr].contrib += simContrib;
 
-        if (!byRegion[r.rg]) byRegion[r.rg] = { units: 0, rev: 0, contrib: 0 };
+        if (!byRegion[r.rg]) byRegion[r.rg] = { units: 0, revIncl: 0, revExcl: 0, contrib: 0 };
         byRegion[r.rg].units += r.q;
-        byRegion[r.rg].rev += simRev;
+        byRegion[r.rg].revIncl += revIncl;
+        byRegion[r.rg].revExcl += revExcl;
         byRegion[r.rg].contrib += simContrib;
 
-        if (!byCity[r.ci]) byCity[r.ci] = { units: 0, rev: 0, contrib: 0 };
+        if (!byCity[r.ci]) byCity[r.ci] = { units: 0, revIncl: 0, revExcl: 0, contrib: 0 };
         byCity[r.ci].units += r.q;
-        byCity[r.ci].rev += simRev;
+        byCity[r.ci].revIncl += revIncl;
+        byCity[r.ci].revExcl += revExcl;
         byCity[r.ci].contrib += simContrib;
 
         if (r.c === 'Rings') ringSizes[r.sz] = (ringSizes[r.sz] || 0) + r.q;
@@ -393,21 +554,72 @@
       const estOrders = Math.round(totUnits / 1.2);
       const fixedAlloc = totUnits > 0 ? SHOPIFY_FIXED_ILS : 0;
       const totAllFees = totGatewayFees + fixedAlloc;
-      const opProfit = totRev - totCogs - totAllFees;
-      const opMargin = totRev > 0 ? (opProfit / totRev) * 100 : 0;
-      const aov = estOrders > 0 ? totRev / estOrders : 0;
+      const opProfit = totRevExcl - totCogs - totAllFees;
+      const opMargin = totRevExcl > 0 ? (opProfit / totRevExcl) * 100 : 0;
+      const avgUnitIncl = totUnits > 0 ? totRevIncl / totUnits : 0;
+      const avgUnitExcl = totUnits > 0 ? totRevExcl / totUnits : 0;
 
-      document.getElementById('kpiRev').textContent = fmtILS(totRev);
-      document.getElementById('kpiRevSub').textContent = `~${estOrders} orders • ${Math.round(totUnits)} units`;
+      document.getElementById('kpiRevIncl').textContent = fmtILS(totRevIncl);
+      document.getElementById('kpiRevInclSub').textContent = `Output VAT (${(vatRate * 100).toFixed(0)}%): ${fmtILS(totVat)} • ~${estOrders} orders`;
+      document.getElementById('kpiRevExcl').textContent = fmtILS(totRevExcl);
+      document.getElementById('kpiRevExclSub').textContent = `Avg Price: ${fmtILS(avgUnitIncl)} incl. / ${fmtILS(avgUnitExcl)} excl.`;
       document.getElementById('kpiCogs').textContent = fmtILS(totCogs);
       document.getElementById('kpiCogsSub').textContent = `Ag925 @ ${ag925Rate.toFixed(2)} ₪/g + Brass`;
-      document.getElementById('kpiFees').textContent = fmtILS(totAllFees);
-      document.getElementById('kpiFeesSub').textContent = `₪${Math.round(totGatewayFees)} fee + ₪${Math.round(fixedAlloc)} plan`;
       document.getElementById('kpiOp').textContent = fmtILS(opProfit);
-      document.getElementById('kpiOpSub').textContent = `Avg Order Value: ${fmtILS(aov)}`;
+      document.getElementById('kpiOpSub').textContent = `After ₪${Math.round(totAllFees)} net fees`;
       document.getElementById('kpiMargin').textContent = `${opMargin.toFixed(1)}%`;
       document.getElementById('kpiMarginSub').textContent = `925 Silver: ${totSilverWeight.toFixed(0)}g • Brass: ${Math.round(totBrassUnits)} pcs`;
 
+      // VIEW 1 TABLES: Executive Category Pricing & Action Table
+      const actionMap = {
+        'Earrings': '<span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700 rounded">Core Profit Engine — Keep Price & Stock</span>',
+        'Rings': '<span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700 rounded">High Margin (Brass Base) — Stock 7–8 US</span>',
+        'Necklaces': '<span class="px-2 py-0.5 text-[11px] font-semibold bg-blue-50 text-blue-700 rounded">Bundle w/ Earrings — Stock M-45cm</span>',
+        'Bracelets': '<span class="px-2 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-800 rounded">Raise Price to ₪279 Incl. VAT (+18.7%)</span>',
+        'Gift Card': '<span class="px-2 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-700 rounded">Zero COGS — Promote Pre-Holidays</span>'
+      };
+
+      const cats = Object.keys(byCat).sort((a, b) => byCat[b].revExcl - byCat[a].revExcl);
+      document.getElementById('execCatTable').innerHTML = cats.map(c => {
+        const d = byCat[c];
+        const avgPIncl = d.u > 0 ? d.revIncl / d.u : 0;
+        const avgPExcl = d.u > 0 ? d.revExcl / d.u : 0;
+        const avgC = d.u > 0 ? d.cogs / d.u : 0;
+        const m = d.revExcl > 0 ? (d.contrib / d.revExcl) * 100 : 0;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${c}</td>
+            <td class="py-2.5 px-3 text-right text-slate-700">${Math.round(d.u)}</td>
+            <td class="py-2.5 px-3 text-right font-medium text-slate-700">${fmtILS(avgPIncl)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-blue-600">${fmtILS(avgPExcl)}</td>
+            <td class="py-2.5 px-3 text-right text-rose-600">${fmtILS(avgC)}</td>
+            <td class="py-2.5 px-3 text-right font-medium text-slate-900">${fmtILS(d.revExcl)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-emerald-600">${fmtILS(d.contrib)}</td>
+            <td class="py-2.5 px-3 text-right font-medium text-slate-700">${m.toFixed(1)}%</td>
+            <td class="py-2.5 px-3">${actionMap[c] || 'Monitor'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Slow Movers Table
+      const slowList = Object.values(bySkuMat)
+        .filter(x => x.u <= 1.5 && x.silver > 0)
+        .sort((a, b) => b.silver - a.silver)
+        .slice(0, 8);
+
+      document.getElementById('slowMoversTable').innerHTML = slowList.map(d => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-medium text-slate-900">${d.name}</td>
+          <td class="py-2 px-3 text-slate-600">${d.c}</td>
+          <td class="py-2 px-3 text-slate-600">${d.f}</td>
+          <td class="py-2 px-3 text-right text-slate-700">${d.u.toFixed(2)}</td>
+          <td class="py-2 px-3 text-right font-semibold text-rose-600">${d.silver.toFixed(1)}g</td>
+          <td class="py-2 px-3 text-right text-slate-800">${fmtILS(d.revExcl)}</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 text-[11px] font-medium bg-rose-50 text-rose-700 rounded">Shift to Make-to-Order</span></td>
+        </tr>
+      `).join('');
+
+      // VIEW 2 CHARTS & TABLES
       const dates = Object.keys(byDate).sort();
       destroyChart('trendChart');
       charts['trendChart'] = new Chart(document.getElementById('trendChart'), {
@@ -415,23 +627,23 @@
         data: {
           labels: dates.map(d => d.slice(5)),
           datasets: [
-            { label: 'Net Revenue (₪)', data: dates.map(d => Math.round(byDate[d].rev)), borderColor: '#0f172a', backgroundColor: 'rgba(15,23,42,0.08)', fill: true, tension: 0.3 },
-            { label: 'Contribution Profit (₪)', data: dates.map(d => Math.round(byDate[d].contrib)), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.3 }
+            { label: 'Net Revenue Excl. VAT (₪)', data: dates.map(d => Math.round(byDate[d].revExcl)), borderColor: '#0f172a', backgroundColor: 'rgba(15,23,42,0.08)', fill: true, tension: 0.3 },
+            { label: 'Contribution Profit Excl. VAT (₪)', data: dates.map(d => Math.round(byDate[d].contrib)), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.3 }
           ]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
       });
 
-      const cats = Object.keys(byCat).sort((a, b) => byCat[b].rev - byCat[a].rev);
       destroyChart('catChart');
       charts['catChart'] = new Chart(document.getElementById('catChart'), {
         type: 'bar',
         data: {
           labels: cats,
           datasets: [
-            { label: 'Contribution (₪)', data: cats.map(c => Math.round(byCat[c].contrib)), backgroundColor: '#10b981' },
-            { label: 'Est. COGS (₪)', data: cats.map(c => Math.round(byCat[c].cogs)), backgroundColor: '#f43f5e' },
-            { label: 'Gateway Fee (₪)', data: cats.map(c => Math.round(byCat[c].fee)), backgroundColor: '#f59e0b' }
+            { label: 'Net Profit Excl. VAT (₪)', data: cats.map(c => Math.round(byCat[c].contrib)), backgroundColor: '#10b981' },
+            { label: 'COGS (₪)', data: cats.map(c => Math.round(byCat[c].cogs)), backgroundColor: '#f43f5e' },
+            { label: 'Gateway Fee (₪)', data: cats.map(c => Math.round(byCat[c].fee)), backgroundColor: '#f59e0b' },
+            { label: 'Output VAT 18% (₪)', data: cats.map(c => Math.round(byCat[c].vat)), backgroundColor: '#94a3b8' }
           ]
         },
         options: {
@@ -442,9 +654,11 @@
         }
       });
 
-      const topProds = Object.values(byProd).sort((a, b) => b.rev - a.rev).slice(0, 10);
+      const topProds = Object.values(byProd).sort((a, b) => b.revExcl - a.revExcl).slice(0, 10);
       document.getElementById('prodTable').innerHTML = topProds.map(d => {
-        const m = d.rev > 0 ? (d.contrib / d.rev) * 100 : 0;
+        const m = d.revExcl > 0 ? (d.contrib / d.revExcl) * 100 : 0;
+        const avgPIncl = d.u > 0 ? d.revIncl / d.u : 0;
+        const avgPExcl = d.u > 0 ? d.revExcl / d.u : 0;
         const badge = d.base === 'Brass'
           ? '<span class="px-2 py-0.5 text-[11px] font-medium bg-amber-100 text-amber-800 rounded">Brass</span>'
           : (d.base === '925 Silver'
@@ -456,15 +670,17 @@
             <td class="py-2.5 px-3 text-slate-600">${d.c}</td>
             <td class="py-2.5 px-3">${badge}</td>
             <td class="py-2.5 px-3 text-right text-slate-700">${Math.round(d.u)}</td>
-            <td class="py-2.5 px-3 text-right font-medium text-slate-900">${fmtILS(d.rev)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${fmtILS(avgPIncl)}</td>
+            <td class="py-2.5 px-3 text-right font-medium text-blue-600">${fmtILS(avgPExcl)}</td>
+            <td class="py-2.5 px-3 text-right font-medium text-slate-900">${fmtILS(d.revExcl)}</td>
             <td class="py-2.5 px-3 text-right text-rose-600">${fmtILS(d.cogs)}</td>
-            <td class="py-2.5 px-3 text-right text-amber-600">${fmtILS(d.fee)}</td>
             <td class="py-2.5 px-3 text-right font-semibold text-emerald-600">${fmtILS(d.contrib)}</td>
             <td class="py-2.5 px-3 text-right text-slate-700">${m.toFixed(1)}%</td>
           </tr>
         `;
       }).join('');
 
+      // VIEW 3 CHARTS & TABLES
       const promos = Object.entries(byPromo).sort((a, b) => b[1].units - a[1].units);
       destroyChart('promoChart');
       charts['promoChart'] = new Chart(document.getElementById('promoChart'), {
@@ -473,7 +689,7 @@
           labels: promos.map(p => p[0]),
           datasets: [
             { label: 'Est. Orders', data: promos.map(p => Math.max(1, Math.round(p[1].units / 1.2))), backgroundColor: '#3b82f6', yAxisID: 'y' },
-            { label: 'Contribution Profit (₪)', data: promos.map(p => Math.round(p[1].contrib)), backgroundColor: '#10b981', yAxisID: 'y1' }
+            { label: 'Net Profit Excl. VAT (₪)', data: promos.map(p => Math.round(p[1].contrib)), backgroundColor: '#10b981', yAxisID: 'y1' }
           ]
         },
         options: {
@@ -481,20 +697,20 @@
           maintainAspectRatio: false,
           scales: {
             y: { type: 'linear', position: 'left', title: { display: true, text: 'Orders' } },
-            y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Profit (₪)' } }
+            y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Profit Excl. VAT (₪)' } }
           }
         }
       });
 
       document.getElementById('promoTable').innerHTML = promos.map(([name, d]) => {
         const oc = Math.max(1, Math.round(d.units / 1.2));
-        const pAov = oc > 0 ? d.rev / oc : 0;
-        const pMargin = d.rev > 0 ? (d.contrib / d.rev) * 100 : 0;
+        const pAovIncl = oc > 0 ? d.revIncl / oc : 0;
+        const pMargin = d.revExcl > 0 ? (d.contrib / d.revExcl) * 100 : 0;
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2 px-2 font-medium text-slate-900">${name}</td>
             <td class="py-2 px-2 text-right font-semibold text-blue-600">${oc}</td>
-            <td class="py-2 px-2 text-right text-slate-700">${fmtILS(pAov)}</td>
+            <td class="py-2 px-2 text-right text-slate-700">${fmtILS(pAovIncl)}</td>
             <td class="py-2 px-2 text-right font-semibold text-emerald-600">${fmtILS(d.contrib)}</td>
             <td class="py-2 px-2 text-right text-slate-700">${pMargin.toFixed(1)}%</td>
           </tr>
@@ -526,7 +742,7 @@
           labels: regions.map(r => r[0]),
           datasets: [
             { label: 'Est. Orders', data: regions.map(r => Math.max(1, Math.round(r[1].units / 1.2))), backgroundColor: '#0f172a', yAxisID: 'y' },
-            { label: 'Contribution Profit (₪)', data: regions.map(r => Math.round(r[1].contrib)), backgroundColor: '#10b981', yAxisID: 'y1' }
+            { label: 'Net Profit Excl. VAT (₪)', data: regions.map(r => Math.round(r[1].contrib)), backgroundColor: '#10b981', yAxisID: 'y1' }
           ]
         },
         options: {
@@ -534,27 +750,27 @@
           maintainAspectRatio: false,
           scales: {
             y: { type: 'linear', position: 'left', title: { display: true, text: 'Orders' } },
-            y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Profit (₪)' } }
+            y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Profit Excl. VAT (₪)' } }
           }
         }
       });
 
-      const topCities = Object.entries(byCity).sort((a, b) => b[1].units - a[1].units || b[1].rev - a[1].rev).slice(0, 10);
+      const topCities = Object.entries(byCity).sort((a, b) => b[1].units - a[1].units || b[1].revExcl - a[1].revExcl).slice(0, 10);
       document.getElementById('cityTable').innerHTML = topCities.map(([city, d]) => {
         const oc = Math.max(1, Math.round(d.units / 1.2));
-        const cAov = oc > 0 ? d.rev / oc : 0;
+        const cAovIncl = oc > 0 ? d.revIncl / oc : 0;
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2 px-2 font-medium text-slate-900">${city}</td>
             <td class="py-2 px-2 text-right font-semibold text-slate-800">${oc}</td>
-            <td class="py-2 px-2 text-right text-slate-600">${fmtILS(cAov)}</td>
+            <td class="py-2 px-2 text-right text-slate-600">${fmtILS(cAovIncl)}</td>
             <td class="py-2 px-2 text-right font-semibold text-emerald-600">${fmtILS(d.contrib)}</td>
           </tr>
         `;
       }).join('');
     }
 
-    ['catFilter', 'finishFilter', 'regFilter', 'promoFilter', 'silverSlider', 'discSlider', 'feeSlider'].forEach(id => {
+    ['catFilter', 'finishFilter', 'regFilter', 'promoFilter', 'priceSlider', 'discSlider', 'silverSlider', 'vatSlider'].forEach(id => {
       document.getElementById(id).addEventListener('input', updateDashboard);
     });
 
@@ -563,9 +779,10 @@
       document.getElementById('finishFilter').value = 'ALL';
       document.getElementById('regFilter').value = 'ALL';
       document.getElementById('promoFilter').value = 'ALL';
-      document.getElementById('silverSlider').value = 5148;
+      document.getElementById('priceSlider').value = 0;
       document.getElementById('discSlider').value = 0;
-      document.getElementById('feeSlider').value = 2.0;
+      document.getElementById('silverSlider').value = 5148;
+      document.getElementById('vatSlider').value = 18;
       updateDashboard();
     });
 
